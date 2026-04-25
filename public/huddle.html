@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Leadership Huddle Tracker</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/huddle.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="logo">
+        <h1>Huddle<span>AI</span></h1>
+        <p>Leadership Tracker</p>
+      </div>
+      <nav class="nav">
+        <div class="nav-section">Main</div>
+        <a class="nav-item active" onclick="showPage('dashboard')">
+          <span class="icon">📊</span> Dashboard
+        </a>
+        <a class="nav-item" onclick="showPage('meetings')">
+          <span class="icon">🎙️</span> Meetings
+          <span class="badge">3</span>
+        </a>
+        <a class="nav-item" onclick="showPage('recordings')">
+          <span class="icon">⏺️</span> Recordings
+        </a>
+        <a class="nav-item" onclick="showPage('summaries')">
+          <span class="icon">✨</span> AI Summaries
+        </a>
+        <div class="nav-section">Tracking</div>
+        <a class="nav-item" onclick="showPage('owners')">
+          <span class="icon">👥</span> Owner Tracker
+        </a>
+        <a class="nav-item" onclick="showPage('actions')">
+          <span class="icon">✅</span> Action Items
+          <span class="badge">7</span>
+        </a>
+        <a class="nav-item" onclick="showPage('analytics')">
+          <span class="icon">📈</span> Analytics
+        </a>
+        <div class="nav-section">Settings</div>
+        <a class="nav-item" onclick="showPage('integrations')">
+          <span class="icon">🔗</span> Integrations
+        </a>
+        <a class="nav-item" onclick="showPage('settings')">
+          <span class="icon">⚙️</span> Settings
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="avatar">--</div>
+          <div class="info">
+            <div class="name" id="userName">Loading...</div>
+            <div class="role" id="userRole">Live Source</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="page-title" id="pageTitle">Dashboard</div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost btn-sm" onclick="openModal('scheduleModal')">📅 Schedule</button>
+          <button class="btn btn-primary" onclick="openModal('newMeetingModal')">⏺️ New Recording</button>
+        </div>
+      </div>
+
+      <div id="page-dashboard" class="content">
+        <div class="stats-grid">
+          <div class="stat-card blue">
+            <div class="stat-label">Total Meetings</div>
+            <div class="stat-value" id="totalMeetingsValue" style="color: var(--accent)">--</div>
+            <div class="stat-sub" id="totalMeetingsSub">Loading live records...</div>
+            <div class="stat-icon">🎙️</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-label">Action Items Done</div>
+            <div class="stat-value" id="actionItemsDoneValue" style="color: var(--accent3)">--</div>
+            <div class="stat-sub" id="actionItemsDoneSub">Derived from live highlights</div>
+            <div class="stat-icon">✅</div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-label">AI Summaries</div>
+            <div class="stat-value" id="aiSummariesValue" style="color: var(--accent2)">--</div>
+            <div class="stat-sub" id="aiSummariesSub">Live-generated</div>
+            <div class="stat-icon">✨</div>
+          </div>
+          <div class="stat-card gold">
+            <div class="stat-label">Overdue Tasks</div>
+            <div class="stat-value" id="overdueTasksValue" style="color: var(--gold)">--</div>
+            <div class="stat-sub" id="overdueTasksSub">Live flags</div>
+            <div class="stat-icon">⚠️</div>
+          </div>
+        </div>
+
+        <div class="recording-panel">
+          <div class="rec-header">
+            <div class="rec-title">🎙️ Start a New Recording</div>
+            <div id="recStatus" class="rec-badge" style="display: none">
+              <span class="live">LIVE</span>
+            </div>
+          </div>
+          <div class="rec-body">
+            <div style="margin-bottom: 14px">
+              <div class="input-label">Select Meeting Platform</div>
+              <div class="meeting-sources">
+                <div class="meeting-source selected" onclick="selectSource(this,'zoom')">
+                  <div class="check">✓</div>
+                  <div class="src-logo">📹</div>
+                  <div class="src-name">Zoom</div>
+                  <div class="src-desc">Paste meeting link or ID</div>
+                </div>
+                <div class="meeting-source" onclick="selectSource(this,'gmeet')">
+                  <div class="check">✓</div>
+                  <div class="src-logo">📡</div>
+                  <div class="src-name">Google Meet</div>
+                  <div class="src-desc">Connect via Google account</div>
+                </div>
+                <div class="meeting-source" onclick="selectSource(this,'teams')">
+                  <div class="check">✓</div>
+                  <div class="src-logo">💼</div>
+                  <div class="src-name">MS Teams</div>
+                  <div class="src-desc">Paste meeting link</div>
+                </div>
+              </div>
+            </div>
+            <div class="rec-input-row">
+              <div class="input-group">
+                <div class="input-label">Meeting Title</div>
+                <input class="input-field" id="meetingTitle" placeholder="Enter meeting title" />
+              </div>
+              <div class="input-group" style="max-width: 180px">
+                <div class="input-label">Date &amp; Time</div>
+                <input class="input-field" type="datetime-local" id="meetingDate" />
+              </div>
+            </div>
+            <div class="rec-input-row">
+              <div class="input-group">
+                <div class="input-label">Meeting Link / ID</div>
+                <input class="input-field" id="meetingLink" placeholder="https://zoom.us/j/123456789 or meeting ID" />
+              </div>
+              <div class="input-group" style="max-width: 200px">
+                <div class="input-label">Participants (optional)</div>
+                <input class="input-field" placeholder="Enter participant names" />
+              </div>
+            </div>
+            <div class="rec-controls">
+              <button class="btn btn-danger btn-lg" id="recBtn" onclick="toggleRecording()">⏺️ Start Recording</button>
+              <div class="rec-timer" id="recTimer" style="display: none">00:00</div>
+              <div class="waveform paused" id="waveform">
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+              </div>
+              <span id="recHint" style="font-size: 13px; color: var(--muted); margin-left: 4px"
+                >Bot will auto-join and transcribe your meeting</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="ai-summary-box">
+          <div class="ai-summary-header">
+            <span class="ai-tag">✨ AI SUMMARY</span>
+            <div class="ai-summary-title" id="liveSummaryTitle">Live Snapshot</div>
+            <div class="ai-summary-meta" id="liveSummaryMeta">Loading...</div>
+          </div>
+          <div class="summary-sections">
+            <div class="summary-section">
+              <h4>Key Decisions</h4>
+              <ul id="liveSummaryDecisions">
+                <li>Loading live data...</li>
+              </ul>
+            </div>
+            <div class="summary-section">
+              <h4>Discussion Points</h4>
+              <ul id="liveSummaryPoints">
+                <li>Loading live data...</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <div class="section-header">
+              <div>
+                <div class="section-title">Recent Meetings</div>
+                <div class="section-sub">Click any row to view full summary &amp; transcript</div>
+              </div>
+              <button class="btn btn-ghost btn-sm">View all</button>
+            </div>
+            <div class="table-card">
+              <div class="table-toolbar">
+                <input class="search-input" placeholder="Search meetings…" oninput="filterMeetings(this.value)" />
+                <select class="input-field" style="width: auto; padding: 7px 12px; font-size: 12px">
+                  <option>All types</option>
+                  <option>Huddle</option>
+                  <option>1:1</option>
+                  <option>Strategy</option>
+                </select>
+              </div>
+              <table id="meetingsTable">
+                <thead>
+                  <tr>
+                    <th>Meeting</th>
+                    <th>Date</th>
+                    <th>Owner</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="meetingsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-header">
+              <div>
+                <div class="section-title">Owner Task Tracker</div>
+                <div class="section-sub">Tasks assigned per member</div>
+              </div>
+            </div>
+            <div class="owner-card" id="ownerList"></div>
+          </div>
+        </div>
+
+        <div class="section-header" style="margin-bottom: 14px">
+          <div>
+            <div class="section-title">Open Action Items</div>
+            <div class="section-sub">Across all meetings this month</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="showPage('actions')">View all</button>
+        </div>
+        <div id="actionItemsList"></div>
+
+        <div style="margin-top: 28px">
+          <div class="section-header">
+            <div>
+              <div class="section-title">AI-Powered Features</div>
+              <div class="section-sub">Everything included in your plan</div>
+            </div>
+          </div>
+          <div class="features-grid">
+            <div class="feature-card f1" onclick="openModal('featureModal');showFeature('transcription')">
+              <div class="feat-icon">📝</div>
+              <div class="feat-title">Live Transcription</div>
+              <div class="feat-desc">
+                Real-time, speaker-labeled transcripts with 95%+ accuracy across 60+ languages.
+              </div>
+              <div class="feat-badge">LIVE</div>
+            </div>
+            <div class="feature-card f2" onclick="openModal('featureModal');showFeature('summary')">
+              <div class="feat-icon">✨</div>
+              <div class="feat-title">Auto AI Summary</div>
+              <div class="feat-desc">
+                GPT-powered summaries with key decisions, action items, and next steps — ready in seconds.
+              </div>
+              <div class="feat-badge">AUTO</div>
+            </div>
+            <div class="feature-card f3" onclick="openModal('featureModal');showFeature('actions')">
+              <div class="feat-icon">✅</div>
+              <div class="feat-title">Action Item Extractor</div>
+              <div class="feat-desc">
+                AI detects and assigns action items to owners with due dates — no manual entry needed.
+              </div>
+              <div class="feat-badge">AI</div>
+            </div>
+            <div class="feature-card f4" onclick="openModal('featureModal');showFeature('search')">
+              <div class="feat-icon">🔍</div>
+              <div class="feat-title">Smart Search</div>
+              <div class="feat-desc">
+                Search across all transcripts and summaries. Find any moment in any meeting instantly.
+              </div>
+              <div class="feat-badge">SEARCH</div>
+            </div>
+            <div class="feature-card f5" onclick="openModal('featureModal');showFeature('analytics')">
+              <div class="feat-icon">📈</div>
+              <div class="feat-title">Meeting Analytics</div>
+              <div class="feat-desc">
+                Talk-time, sentiment, topic trends, and team engagement metrics — all visualized.
+              </div>
+              <div class="feat-badge">ANALYTICS</div>
+            </div>
+            <div class="feature-card f6" onclick="openModal('featureModal');showFeature('integrations')">
+              <div class="feat-icon">🔗</div>
+              <div class="feat-title">Integrations</div>
+              <div class="feat-desc">
+                Sync with Slack, Notion, Jira, Salesforce, HubSpot, and 20+ tools automatically.
+              </div>
+              <div class="feat-badge">20+ APPS</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-meetings" class="content" style="display: none">
+        <div class="tabs">
+          <div class="tab active" onclick="switchTab(this,'all-meetings')">All Meetings</div>
+          <div class="tab" onclick="switchTab(this,'upcoming')">Upcoming</div>
+          <div class="tab" onclick="switchTab(this,'recordings-tab')">Recordings</div>
+        </div>
+        <div id="all-meetings" class="tab-content active">
+          <div class="table-card">
+            <div class="table-toolbar">
+              <input class="search-input" placeholder="Search meetings…" style="flex: 1" />
+              <button class="btn btn-ghost btn-sm">📅 Filter by date</button>
+              <button class="btn btn-primary btn-sm" onclick="openModal('newMeetingModal')">+ New</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Meeting</th>
+                  <th>Platform</th>
+                  <th>Date</th>
+                  <th>Duration</th>
+                  <th>Participants</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="fullMeetingsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="upcoming" class="tab-content">
+          <div style="padding: 40px; text-align: center; color: var(--muted)">
+            <div style="font-size: 40px; margin-bottom: 12px">📅</div>
+            <div style="font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 6px">
+              No upcoming meetings scheduled
+            </div>
+            <div style="font-size: 13px; margin-bottom: 16px">
+              Schedule a meeting and the bot will auto-join and record
+            </div>
+            <button class="btn btn-primary" onclick="openModal('scheduleModal')">📅 Schedule Meeting</button>
+          </div>
+        </div>
+        <div id="recordings-tab" class="tab-content">
+          <div style="padding: 40px; text-align: center; color: var(--muted)">
+            <div style="font-size: 40px; margin-bottom: 12px">⏺️</div>
+            <div style="font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 6px">
+              All recordings appear here
+            </div>
+            <div style="font-size: 13px">Start a new recording from the dashboard</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-summaries" class="content" style="display: none">
+        <div id="summariesList"></div>
+      </div>
+
+      <div id="page-owners" class="content" style="display: none">
+        <div class="section-header" style="margin-bottom: 16px">
+          <div>
+            <div class="section-title">Owner-wise Task Tracker</div>
+            <div class="section-sub">All action items assigned across meetings, grouped by owner</div>
+          </div>
+        </div>
+        <div id="ownerDetailList"></div>
+      </div>
+
+      <div id="page-actions" class="content" style="display: none">
+        <div class="section-header" style="margin-bottom: 16px">
+          <div><div class="section-title">All Action Items</div></div>
+          <div style="display: flex; gap: 8px">
+            <select class="input-field" id="actionOwnerFilter" style="width: auto; padding: 7px 12px; font-size: 13px">
+              <option>All owners</option>
+            </select>
+            <select class="input-field" style="width: auto; padding: 7px 12px; font-size: 13px">
+              <option>All statuses</option>
+              <option>Open</option>
+              <option>Done</option>
+              <option>Overdue</option>
+            </select>
+          </div>
+        </div>
+        <div id="allActionsList"></div>
+      </div>
+
+      <div id="page-analytics" class="content" style="display: none">
+        <div class="stats-grid" style="margin-bottom: 24px">
+          <div class="stat-card blue">
+            <div class="stat-label">Live Packages</div>
+            <div class="stat-value" id="analyticsPackages" style="color: var(--accent)">--</div>
+            <div class="stat-sub">From API</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-label">Live Hotels</div>
+            <div class="stat-value" id="analyticsHotels" style="color: var(--accent3)">--</div>
+            <div class="stat-sub">From API</div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-label">Destinations</div>
+            <div class="stat-value" id="analyticsDestinations" style="color: var(--accent2)">--</div>
+            <div class="stat-sub">From API</div>
+          </div>
+          <div class="stat-card gold">
+            <div class="stat-label">Average Rating</div>
+            <div class="stat-value" id="analyticsRating" style="color: var(--gold)">--</div>
+            <div class="stat-sub">Across live packages</div>
+          </div>
+        </div>
+        <div style="background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 20px">
+          <div class="section-title" style="margin-bottom: 16px">Top Destinations by Trip Count</div>
+          <div class="mini-chart" id="analyticsChart" style="height: 120px"></div>
+        </div>
+      </div>
+
+      <div id="page-integrations" class="content" style="display: none">
+        <div class="section-title" style="margin-bottom: 16px">Connect Your Tools</div>
+        <div class="features-grid">
+          <div class="feature-card f1" style="cursor: default">
+            <div class="feat-icon">📹</div>
+            <div class="feat-title">Zoom</div>
+            <div class="feat-desc">Auto-join and record Zoom meetings with your bot.</div>
+            <div style="margin-top: 12px"><span class="status-pill done">● Connected</span></div>
+          </div>
+          <div class="feature-card f2" style="cursor: default">
+            <div class="feat-icon">📡</div>
+            <div class="feat-title">Google Meet</div>
+            <div class="feat-desc">Join Google Meet sessions automatically.</div>
+            <div style="margin-top: 12px"><button class="btn btn-ghost btn-sm">Connect</button></div>
+          </div>
+          <div class="feature-card f3" style="cursor: default">
+            <div class="feat-icon">💬</div>
+            <div class="feat-title">Slack</div>
+            <div class="feat-desc">Send summaries and action items to Slack channels.</div>
+            <div style="margin-top: 12px"><button class="btn btn-ghost btn-sm">Connect</button></div>
+          </div>
+          <div class="feature-card f4" style="cursor: default">
+            <div class="feat-icon">📋</div>
+            <div class="feat-title">Notion</div>
+            <div class="feat-desc">Push meeting notes to your Notion workspace.</div>
+            <div style="margin-top: 12px"><button class="btn btn-ghost btn-sm">Connect</button></div>
+          </div>
+          <div class="feature-card f5" style="cursor: default">
+            <div class="feat-icon">🐛</div>
+            <div class="feat-title">Jira</div>
+            <div class="feat-desc">Create Jira tickets from action items automatically.</div>
+            <div style="margin-top: 12px"><button class="btn btn-ghost btn-sm">Connect</button></div>
+          </div>
+          <div class="feature-card f6" style="cursor: default">
+            <div class="feat-icon">💼</div>
+            <div class="feat-title">MS Teams</div>
+            <div class="feat-desc">Join and record Microsoft Teams calls.</div>
+            <div style="margin-top: 12px"><button class="btn btn-ghost btn-sm">Connect</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-recordings" class="content" style="display: none">
+        <div style="padding: 60px; text-align: center; color: var(--muted)">
+          <div style="font-size: 50px; margin-bottom: 16px">⏺️</div>
+          <div style="font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 8px">No recordings yet</div>
+          <div>Start recording a meeting from the Dashboard</div>
+        </div>
+      </div>
+      <div id="page-settings" class="content" style="display: none">
+        <div style="max-width: 500px">
+          <div class="section-title" style="margin-bottom: 20px">Settings</div>
+          <div class="table-card" style="padding: 20px">
+            <div class="input-label" style="margin-bottom: 6px">Display Name</div>
+            <input class="input-field" placeholder="Auto-loaded from live source" style="margin-bottom: 14px" />
+            <div class="input-label" style="margin-bottom: 6px">Email</div>
+            <input class="input-field" placeholder="Auto-loaded from live source" style="margin-bottom: 14px" />
+            <div class="input-label" style="margin-bottom: 6px">Default Language</div>
+            <select class="input-field" style="margin-bottom: 20px"><option>English</option><option>Hindi</option></select>
+            <button class="btn btn-primary">Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="modal-overlay" id="meetingModal">
+      <div class="modal" style="width: 680px">
+        <div class="modal-head">
+          <div class="modal-title" id="modalMeetingTitle">Meeting Details</div>
+          <button class="modal-close" onclick="closeModal('meetingModal')">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="tabs" style="margin-top: 0; margin-bottom: 16px">
+            <div class="tab active" onclick="switchTab(this,'m-summary')">✨ AI Summary</div>
+            <div class="tab" onclick="switchTab(this,'m-transcript')">📝 Transcript</div>
+            <div class="tab" onclick="switchTab(this,'m-actions')">✅ Action Items</div>
+          </div>
+          <div id="m-summary" class="tab-content active">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+              <div class="summary-section">
+                <h4>Key Decisions</h4>
+                <ul id="modalDecisionList">
+                  <li>Select a live record to view details.</li>
+                </ul>
+              </div>
+              <div class="summary-section">
+                <h4>Next Steps</h4>
+                <ul id="modalNextStepsList">
+                  <li>No derived next steps yet.</li>
+                </ul>
+              </div>
+            </div>
+            <div style="margin-top: 16px" class="summary-section">
+              <h4>Topics Discussed</h4>
+              <div id="modalTopics" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px">
+                <span class="tag tag-blue">Live</span>
+              </div>
+            </div>
+          </div>
+          <div id="m-transcript" class="tab-content">
+            <div class="transcript-box" id="modalTranscriptBox">
+              <p>Select a live record to inspect source details.</p>
+            </div>
+          </div>
+          <div id="m-actions" class="tab-content">
+            <div id="modalActionItems"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="newMeetingModal">
+      <div class="modal">
+        <div class="modal-head">
+          <div class="modal-title">⏺️ New Meeting Recording</div>
+          <button class="modal-close" onclick="closeModal('newMeetingModal')">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="input-label" style="margin-bottom: 6px">Meeting Platform</div>
+          <div class="meeting-sources" style="grid-template-columns: repeat(3,1fr); margin-bottom: 16px">
+            <div class="meeting-source selected" onclick="selectSource(this,'zoom2')">
+              <div class="check">✓</div>
+              <div class="src-logo">📹</div>
+              <div class="src-name">Zoom</div>
+            </div>
+            <div class="meeting-source" onclick="selectSource(this,'gmeet2')">
+              <div class="check">✓</div>
+              <div class="src-logo">📡</div>
+              <div class="src-name">Google Meet</div>
+            </div>
+            <div class="meeting-source" onclick="selectSource(this,'teams2')">
+              <div class="check">✓</div>
+              <div class="src-logo">💼</div>
+              <div class="src-name">MS Teams</div>
+            </div>
+          </div>
+          <div class="input-label" style="margin-bottom: 6px">Meeting Title</div>
+          <input class="input-field" placeholder="Enter meeting title" style="margin-bottom: 14px" />
+          <div class="input-label" style="margin-bottom: 6px">Meeting Link</div>
+          <input class="input-field" placeholder="https://zoom.us/j/..." style="margin-bottom: 14px" />
+          <div style="display: flex; gap: 12px; margin-bottom: 16px">
+            <div style="flex: 1">
+              <div class="input-label" style="margin-bottom: 6px">Date</div>
+              <input class="input-field" type="date" />
+            </div>
+            <div style="flex: 1">
+              <div class="input-label" style="margin-bottom: 6px">Time</div>
+              <input class="input-field" type="time" />
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; justify-content: flex-end">
+            <button class="btn btn-ghost" onclick="closeModal('newMeetingModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="closeModal('newMeetingModal');showToast('Bot scheduled! It will auto-join the meeting.')">🤖 Schedule Bot</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="scheduleModal">
+      <div class="modal">
+        <div class="modal-head">
+          <div class="modal-title">📅 Schedule a Meeting</div>
+          <button class="modal-close" onclick="closeModal('scheduleModal')">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="input-label" style="margin-bottom: 6px">Meeting Title</div>
+          <input class="input-field" placeholder="Leadership Huddle" style="margin-bottom: 14px" />
+          <div class="input-label" style="margin-bottom: 6px">Participants</div>
+          <input class="input-field" placeholder="Add emails separated by comma" style="margin-bottom: 14px" />
+          <div style="display: flex; gap: 12px; margin-bottom: 14px">
+            <div style="flex: 1">
+              <div class="input-label" style="margin-bottom: 6px">Date</div>
+              <input class="input-field" type="date" />
+            </div>
+            <div style="flex: 1">
+              <div class="input-label" style="margin-bottom: 6px">Time</div>
+              <input class="input-field" type="time" />
+            </div>
+            <div style="flex: 1">
+              <div class="input-label" style="margin-bottom: 6px">Duration</div>
+              <select class="input-field"><option>30 min</option><option selected>1 hour</option><option>90 min</option><option>2 hours</option></select>
+            </div>
+          </div>
+          <div class="input-label" style="margin-bottom: 6px">Platform</div>
+          <select class="input-field" style="margin-bottom: 20px"><option>Zoom</option><option>Google Meet</option><option>MS Teams</option></select>
+          <div style="display: flex; gap: 8px; justify-content: flex-end">
+            <button class="btn btn-ghost" onclick="closeModal('scheduleModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="closeModal('scheduleModal');showToast('Meeting scheduled! Bot will auto-join and record.')">Save &amp; Schedule</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="featureModal">
+      <div class="modal">
+        <div class="modal-head">
+          <div class="modal-title" id="featureModalTitle">Feature Details</div>
+          <button class="modal-close" onclick="closeModal('featureModal')">✕</button>
+        </div>
+        <div class="modal-body" id="featureModalBody"></div>
+      </div>
+    </div>
+
+    <div
+      id="toast"
+      style="position: fixed; bottom: 28px; right: 28px; background: var(--card2); border: 1px solid var(--border2); border-radius: var(--radius); padding: 12px 20px; font-size: 13px; z-index: 9999; transform: translateY(80px); opacity: 0; transition: all 0.3s; display: flex; align-items: center; gap: 8px; max-width: 340px"
+    >
+      <span style="color: var(--accent3); font-size: 16px">✓</span>
+      <span id="toastMsg"></span>
+    </div>
+
+    <script src="/huddle.js" defer></script>
+  </body>
+</html>

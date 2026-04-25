@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ARIA Agent Command Center</title>
+    <link rel="stylesheet" href="/agent.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">A</div>
+          <div>
+            <div class="brand-name">ARIA</div>
+            <div class="brand-meta">Personal AI Agent</div>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Agent views">
+          <button class="nav-item active" data-view="dashboard">
+            <span class="nav-icon">01</span>
+            Command Center
+          </button>
+          <button class="nav-item" data-view="approvals">
+            <span class="nav-icon">02</span>
+            Approval Queue
+            <span class="nav-count" id="navApprovalCount">0</span>
+          </button>
+          <button class="nav-item" data-view="automations">
+            <span class="nav-icon">03</span>
+            Automations
+          </button>
+          <button class="nav-item" data-view="prompt">
+            <span class="nav-icon">04</span>
+            Prompt Lab
+          </button>
+          <button class="nav-item" data-view="settings">
+            <span class="nav-icon">05</span>
+            Settings
+          </button>
+        </nav>
+
+        <div class="sidebar-panel">
+          <div class="sidebar-label">Agent Mode</div>
+          <div class="mode-row">
+            <span class="status-dot"></span>
+            <strong id="sidebarMode">Active</strong>
+          </div>
+          <p id="sidebarSummary">4 modules running with approval protection.</p>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Local command center</div>
+            <h1 id="viewTitle">Command Center</h1>
+          </div>
+          <div class="topbar-actions">
+            <button class="btn btn-secondary" id="pauseAllBtn" type="button">Pause All</button>
+            <button class="btn btn-primary" id="briefingBtn" type="button">Run Briefing</button>
+          </div>
+        </header>
+
+        <section class="view active" id="view-dashboard">
+          <div class="dashboard-grid">
+            <section class="panel command-panel">
+              <div class="panel-heading">
+                <div>
+                  <div class="kicker">Command ARIA</div>
+                  <h2>What should the agent handle next?</h2>
+                </div>
+                <span class="pill" id="agentModePill">Active</span>
+              </div>
+              <form id="commandForm" class="command-form">
+                <textarea
+                  id="commandInput"
+                  rows="4"
+                  placeholder="Reply to all pending emails, draft a LinkedIn post, summarize Slack, or prepare my morning briefing."
+                ></textarea>
+                <div class="quick-actions">
+                  <button type="button" class="quick-btn" data-command="Reply to pending emails">Pending Emails</button>
+                  <button type="button" class="quick-btn" data-command="Draft a LinkedIn post about focused execution">LinkedIn Draft</button>
+                  <button type="button" class="quick-btn" data-command="Summarize today's Slack messages">Slack Summary</button>
+                  <button type="button" class="quick-btn" data-command="Prepare my morning briefing">Morning Briefing</button>
+                  <button type="submit" class="btn btn-primary">Run</button>
+                </div>
+              </form>
+              <div class="chat-log" id="chatLog" aria-live="polite"></div>
+            </section>
+
+            <section class="panel map-panel">
+              <div class="panel-heading compact">
+                <div>
+                  <div class="kicker">Runtime Map</div>
+                  <h2>Modules</h2>
+                </div>
+                <button class="icon-btn" id="cycleEventBtn" type="button" title="Add activity">+</button>
+              </div>
+              <svg class="agent-map" viewBox="0 0 440 260" role="img" aria-label="ARIA module routing map">
+                <defs>
+                  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#72806f"></path>
+                  </marker>
+                </defs>
+                <rect x="166" y="92" width="108" height="76" rx="8" class="map-core"></rect>
+                <text x="220" y="123" text-anchor="middle" class="map-core-text">ARIA</text>
+                <text x="220" y="145" text-anchor="middle" class="map-core-sub">planner</text>
+                <line x1="166" y1="116" x2="94" y2="70" class="map-line"></line>
+                <line x1="166" y1="145" x2="94" y2="190" class="map-line"></line>
+                <line x1="274" y1="116" x2="346" y2="70" class="map-line"></line>
+                <line x1="274" y1="145" x2="346" y2="190" class="map-line"></line>
+                <g class="map-node">
+                  <rect x="24" y="42" width="112" height="54" rx="8"></rect>
+                  <text x="80" y="65" text-anchor="middle">Email</text>
+                  <text x="80" y="82" text-anchor="middle">Gmail / Outlook</text>
+                </g>
+                <g class="map-node">
+                  <rect x="304" y="42" width="112" height="54" rx="8"></rect>
+                  <text x="360" y="65" text-anchor="middle">Social</text>
+                  <text x="360" y="82" text-anchor="middle">Posts / DMs</text>
+                </g>
+                <g class="map-node">
+                  <rect x="24" y="164" width="112" height="54" rx="8"></rect>
+                  <text x="80" y="187" text-anchor="middle">Office</text>
+                  <text x="80" y="204" text-anchor="middle">Docs / Tasks</text>
+                </g>
+                <g class="map-node">
+                  <rect x="304" y="164" width="112" height="54" rx="8"></rect>
+                  <text x="360" y="187" text-anchor="middle">Personal</text>
+                  <text x="360" y="204" text-anchor="middle">Briefings</text>
+                </g>
+              </svg>
+            </section>
+          </div>
+
+          <section class="metric-grid" id="metricGrid"></section>
+
+          <div class="split-grid">
+            <section class="panel">
+              <div class="panel-heading compact">
+                <div>
+                  <div class="kicker">Live Log</div>
+                  <h2>Activity Feed</h2>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="clearLogBtn" type="button">Clear</button>
+              </div>
+              <div class="activity-feed" id="activityFeed"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading compact">
+                <div>
+                  <div class="kicker">Human Review</div>
+                  <h2>Pending Approvals</h2>
+                </div>
+                <button class="btn btn-secondary btn-sm" data-view-jump="approvals" type="button">Open</button>
+              </div>
+              <div class="approval-list compact-list" id="dashboardApprovals"></div>
+            </section>
+          </div>
+
+          <section class="module-grid" id="moduleGrid"></section>
+        </section>
+
+        <section class="view" id="view-approvals">
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <div class="kicker">Queue</div>
+                <h2>Drafts waiting for your call</h2>
+              </div>
+              <button class="btn btn-secondary" id="addApprovalBtn" type="button">Add Sample</button>
+            </div>
+            <div class="approval-list" id="approvalQueue"></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-automations">
+          <div class="split-grid">
+            <section class="panel">
+              <div class="panel-heading compact">
+                <div>
+                  <div class="kicker">Cadence</div>
+                  <h2>Scheduled Runs</h2>
+                </div>
+              </div>
+              <div class="schedule-list" id="scheduleList"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading compact">
+                <div>
+                  <div class="kicker">Control</div>
+                  <h2>Module Switches</h2>
+                </div>
+              </div>
+              <div class="module-controls" id="moduleControls"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="view-prompt">
+          <div class="prompt-layout">
+            <section class="panel profile-panel">
+              <div class="panel-heading compact">
+                <div>
+                  <div class="kicker">Profile</div>
+                  <h2>Agent Identity</h2>
+                </div>
+              </div>
+              <form class="profile-form" id="profileForm">
+                <label>
+                  Name
+                  <input id="profileName" name="name" autocomplete="name" />
+                </label>
+                <label>
+                  Role
+                  <input id="profileRole" name="role" />
+                </label>
+                <label>
+                  Tone
+                  <select id="profileTone" name="tone">
+                    <option>Concise and warm</option>
+                    <option>Formal and precise</option>
+                    <option>Casual and witty</option>
+                    <option>Direct and strategic</option>
+                  </select>
+                </label>
+                <label>
+                  Sign-off
+                  <input id="profileSignoff" name="signoff" />
+                </label>
+                <label>
+                  Banned phrases
+                  <textarea id="profileBanned" name="banned" rows="4"></textarea>
+                </label>
+                <button class="btn btn-primary" type="submit">Save Profile</button>
+              </form>
+            </section>
+
+            <section class="panel prompt-panel">
+              <div class="panel-heading">
+                <div>
+                  <div class="kicker">Prompt Builder</div>
+                  <h2>Deployment Prompt</h2>
+                </div>
+                <button class="btn btn-secondary" id="copyPromptBtn" type="button">Copy Prompt</button>
+              </div>
+              <div class="tabs" id="promptTabs">
+                <button class="tab active" data-prompt="full" type="button">Full</button>
+                <button class="tab" data-prompt="email" type="button">Email</button>
+                <button class="tab" data-prompt="social" type="button">Social</button>
+                <button class="tab" data-prompt="office" type="button">Office</button>
+                <button class="tab" data-prompt="personal" type="button">Personal</button>
+              </div>
+              <pre class="prompt-output" id="promptOutput"></pre>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="view-settings">
+          <div class="settings-grid">
+            <section class="panel">
+              <div class="panel-heading compact">
+                <div>
+                  <div class="kicker">Connectors</div>
+                  <h2>Accounts</h2>
+                </div>
+              </div>
+              <div class="connector-list" id="connectorList"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading compact">
+                <div>
+                  <div class="kicker">Safety</div>
+                  <h2>Approval Rules</h2>
+                </div>
+              </div>
+              <div class="rules-list" id="rulesList"></div>
+            </section>
+            <section class="panel wide-panel">
+              <div class="panel-heading compact">
+                <div>
+                  <div class="kicker">Audit</div>
+                  <h2>Export</h2>
+                </div>
+                <button class="btn btn-secondary" id="exportBtn" type="button">Download JSON</button>
+              </div>
+              <div class="audit-summary" id="auditSummary"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="approvalTemplate">
+      <article class="approval-card">
+        <div class="approval-meta">
+          <span class="module-chip"></span>
+          <span class="approval-source"></span>
+          <span class="approval-risk"></span>
+        </div>
+        <h3></h3>
+        <p class="original"></p>
+        <label>
+          Draft
+          <textarea class="draft-edit" rows="5"></textarea>
+        </label>
+        <div class="approval-actions">
+          <button class="btn btn-primary approve-btn" type="button">Approve</button>
+          <button class="btn btn-secondary reject-btn" type="button">Reject</button>
+        </div>
+      </article>
+    </template>
+
+    <script src="/agent.js"></script>
+  </body>
+</html>

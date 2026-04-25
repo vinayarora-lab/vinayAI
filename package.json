@@ -1,0 +1,13 @@
+{
+  "name": "aria-personal-ai-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local ARIA personal AI agent command center",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
