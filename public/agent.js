@@ -177,6 +177,85 @@ const defaultState = {
       enabled: true
     }
   ],
+  dailyTasks: [
+    {
+      id: "daily-briefing",
+      area: "morning",
+      time: "07:00",
+      title: "Prepare morning briefing",
+      detail: "Calendar, urgent emails, top tasks, reminders, and weather.",
+      priority: "High",
+      automated: true,
+      approval: true,
+      done: false
+    },
+    {
+      id: "daily-inbox",
+      area: "morning",
+      time: "08:30",
+      title: "Triage inbox and draft replies",
+      detail: "Classify messages, draft replies, and flag decisions.",
+      priority: "High",
+      automated: true,
+      approval: true,
+      done: false
+    },
+    {
+      id: "daily-focus",
+      area: "work",
+      time: "10:00",
+      title: "Protect priority work block",
+      detail: "Surface the highest-impact task and keep the first work block clear.",
+      priority: "High",
+      automated: false,
+      approval: false,
+      done: false
+    },
+    {
+      id: "daily-social",
+      area: "work",
+      time: "12:30",
+      title: "Draft social content",
+      detail: "Prepare LinkedIn or X draft from the day's best insight.",
+      priority: "Medium",
+      automated: true,
+      approval: true,
+      done: false
+    },
+    {
+      id: "daily-admin",
+      area: "personal",
+      time: "15:00",
+      title: "Check bills, renewals, and reminders",
+      detail: "Review payments, renewals, appointments, and personal commitments.",
+      priority: "Medium",
+      automated: true,
+      approval: true,
+      done: false
+    },
+    {
+      id: "daily-report",
+      area: "evening",
+      time: "17:30",
+      title: "Prepare end-of-day report",
+      detail: "Summarize completed work, blocked items, and tomorrow's first move.",
+      priority: "High",
+      automated: true,
+      approval: false,
+      done: false
+    },
+    {
+      id: "daily-tomorrow",
+      area: "evening",
+      time: "21:00",
+      title: "Plan tomorrow",
+      detail: "Pick the top three tasks and pre-load the morning briefing.",
+      priority: "Medium",
+      automated: false,
+      approval: false,
+      done: false
+    }
+  ],
   connectors: [
     { id: "gmail", name: "Gmail", detail: "OAuth inbox and send scope", connected: false },
     { id: "outlook", name: "Outlook", detail: "Microsoft Graph mail scope", connected: false },
@@ -224,6 +303,7 @@ let state = loadState();
 
 const viewTitles = {
   dashboard: "Command Center",
+  daily: "Daily Tasks",
   approvals: "Approval Queue",
   automations: "Automations",
   prompt: "Prompt Lab",
@@ -258,6 +338,7 @@ function loadState() {
       approvals: Array.isArray(saved.approvals) ? saved.approvals : clone(defaultState.approvals),
       activities: Array.isArray(saved.activities) ? saved.activities : clone(defaultState.activities),
       schedule: Array.isArray(saved.schedule) ? saved.schedule : clone(defaultState.schedule),
+      dailyTasks: Array.isArray(saved.dailyTasks) ? saved.dailyTasks : clone(defaultState.dailyTasks),
       connectors: Array.isArray(saved.connectors) ? saved.connectors : clone(defaultState.connectors),
       rules: Array.isArray(saved.rules) ? saved.rules : clone(defaultState.rules),
       chat: Array.isArray(saved.chat) ? saved.chat : clone(defaultState.chat)
@@ -310,6 +391,29 @@ function getModule(id) {
 
 function moduleName(id) {
   return getModule(id)?.name || "ARIA";
+}
+
+function areaLabel(area) {
+  return {
+    morning: "Morning",
+    work: "Workday",
+    personal: "Personal",
+    evening: "Evening"
+  }[area] || "Routine";
+}
+
+function dailyCounts() {
+  const total = state.dailyTasks.length;
+  const done = state.dailyTasks.filter((task) => task.done).length;
+  const automated = state.dailyTasks.filter((task) => task.automated).length;
+  const approvals = state.dailyTasks.filter((task) => task.approval && !task.done).length;
+  return {
+    total,
+    done,
+    open: total - done,
+    automated,
+    approvals
+  };
 }
 
 function setView(view) {
@@ -369,6 +473,14 @@ function createApproval({ module, source, title, original, draft, risk }) {
 
 function detectIntent(message) {
   const text = message.toLowerCase();
+  if (
+    text.includes("daily") ||
+    text.includes("routine") ||
+    text.includes("full day") ||
+    text.includes("all task")
+  ) {
+    return "personal";
+  }
   if (text.includes("email") || text.includes("inbox") || text.includes("reply")) {
     return "email";
   }
@@ -427,6 +539,20 @@ function runCommand(message) {
   if (!module?.enabled) {
     addChat("agent", `${moduleName(intent)} is paused. I logged the request, but I did not create a draft.`);
     addActivity(intent, "Command held", cleaned);
+    saveState();
+    render();
+    return;
+  }
+
+  if (
+    cleaned.toLowerCase().includes("daily") ||
+    cleaned.toLowerCase().includes("routine") ||
+    cleaned.toLowerCase().includes("full day") ||
+    cleaned.toLowerCase().includes("all task")
+  ) {
+    generateDailyPlan();
+    addChat("agent", "I prepared today's full operating plan and queued the sensitive parts for approval.");
+    state.activeView = "daily";
     saveState();
     render();
     return;
@@ -570,8 +696,133 @@ function cycleActivity() {
   render();
 }
 
+function buildDailyPlanText() {
+  return state.dailyTasks
+    .slice()
+    .sort((a, b) => `${a.area}-${a.time}`.localeCompare(`${b.area}-${b.time}`))
+    .map((task) => {
+      const approval = task.approval ? "approval needed" : "no approval needed";
+      const mode = task.automated ? "ARIA drafts/handles" : "manual focus";
+      return `- ${task.time} | ${areaLabel(task.area)} | ${task.title} (${task.priority}, ${mode}, ${approval})`;
+    })
+    .join("\n");
+}
+
+function generateDailyPlan() {
+  const counts = dailyCounts();
+  const approvalTasks = state.dailyTasks.filter((task) => task.approval && !task.done);
+
+  if (approvalTasks.length) {
+    createApproval({
+      module: "personal",
+      source: "Daily Tasks",
+      title: "Approve today's operating plan",
+      original: `${counts.open} open daily tasks are ready for ARIA to coordinate.`,
+      draft:
+        `Today's ARIA operating plan:\n\n${buildDailyPlanText()}\n\n` +
+        "I will draft messages, reminders, reports, and content where possible. Sending, publishing, payments, purchases, and new-contact messages remain approval-first.",
+      risk: "Daily automation"
+    });
+  }
+
+  addActivity(
+    "personal",
+    "Daily operating plan prepared",
+    `${counts.open} open tasks, ${counts.automated} automated assists, ${approvalTasks.length} approval-gated actions.`
+  );
+  bumpModule("personal", 2);
+}
+
 function runBriefing() {
   runCommand("Prepare my morning briefing");
+}
+
+function runDailyPlan() {
+  if (state.paused) {
+    addChat("agent", "All modules are paused. Resume ARIA before I run the day plan.");
+    saveState();
+    render();
+    return;
+  }
+
+  generateDailyPlan();
+  addChat("agent", "Daily plan generated. I queued approval-gated tasks and logged the routine.");
+  state.activeView = "daily";
+  saveState();
+  render();
+}
+
+function resetDailyTasks() {
+  state.dailyTasks.forEach((task) => {
+    task.done = false;
+  });
+  addActivity("personal", "Daily tasks reset", "The routine is ready to run again.");
+  saveState();
+  render();
+}
+
+function toggleDailyTask(id) {
+  const task = state.dailyTasks.find((item) => item.id === id);
+  if (!task) {
+    return;
+  }
+
+  task.done = !task.done;
+  addActivity(
+    "personal",
+    task.done ? `${task.title} completed` : `${task.title} reopened`,
+    `${task.time} ${areaLabel(task.area)} routine item.`
+  );
+  if (task.done) {
+    bumpModule("personal");
+  }
+  saveState();
+  render();
+}
+
+function draftDailyTask(id) {
+  const task = state.dailyTasks.find((item) => item.id === id);
+  if (!task) {
+    return;
+  }
+
+  createApproval({
+    module: task.area === "work" ? "office" : "personal",
+    source: "Daily Tasks",
+    title: task.title,
+    original: task.detail,
+    draft:
+      `Task: ${task.title}\n\nRecommended action:\n- ${task.detail}\n- Priority: ${task.priority}\n- Time window: ${task.time}\n\nNext step: prepare the draft or reminder, then wait for approval where needed.`,
+    risk: task.approval ? "Approval-gated task" : "Routine task"
+  });
+  addActivity("personal", `${task.title} drafted`, "A daily task draft was added to approvals.");
+  saveState();
+  render();
+}
+
+function addDailyTask(event) {
+  event.preventDefault();
+  const title = $("#dailyTaskTitle").value.trim();
+  if (!title) {
+    return;
+  }
+
+  state.dailyTasks.push({
+    id: uid("daily"),
+    area: $("#dailyTaskArea").value,
+    time: $("#dailyTaskTime").value.trim() || "Anytime",
+    title,
+    detail: "Custom routine item added by user.",
+    priority: $("#dailyTaskPriority").value,
+    automated: false,
+    approval: false,
+    done: false
+  });
+
+  $("#dailyTaskForm").reset();
+  addActivity("personal", "Daily task added", title);
+  saveState();
+  render();
 }
 
 function togglePaused() {
@@ -658,6 +909,7 @@ function render() {
   setView(state.activeView);
   renderChrome();
   renderMetrics();
+  renderDailyTasks();
   renderModules();
   renderActivities();
   renderApprovals();
@@ -703,6 +955,96 @@ function renderMetrics() {
       `
     )
     .join("");
+}
+
+function renderDailyTasks() {
+  const summaryRoot = $("#dailySummary");
+  const boardRoot = $("#dailyTaskBoard");
+
+  if (!summaryRoot || !boardRoot) {
+    return;
+  }
+
+  const counts = dailyCounts();
+  const completion = counts.total ? Math.round((counts.done / counts.total) * 100) : 0;
+  const summary = [
+    ["Open Tasks", counts.open, "Still waiting for action"],
+    ["Completed", counts.done, `${completion}% of today's routine`],
+    ["ARIA Assists", counts.automated, "Tasks ARIA can draft or coordinate"],
+    ["Needs Approval", counts.approvals, "Sensitive actions held for review"]
+  ];
+
+  summaryRoot.innerHTML = summary
+    .map(
+      ([label, value, note]) => `
+        <article class="metric-card">
+          <div class="metric-label">${escapeHtml(label)}</div>
+          <div class="metric-value">${escapeHtml(value)}</div>
+          <div class="metric-note">${escapeHtml(note)}</div>
+        </article>
+      `
+    )
+    .join("");
+
+  const areas = ["morning", "work", "personal", "evening"];
+
+  boardRoot.innerHTML = areas
+    .map((area) => {
+      const tasks = state.dailyTasks
+        .filter((task) => task.area === area)
+        .slice()
+        .sort((a, b) => String(a.time).localeCompare(String(b.time)));
+
+      return `
+        <section class="daily-column">
+          <div class="daily-column-head">
+            <span class="daily-column-title">${areaLabel(area)}</span>
+            <span class="daily-column-count">${tasks.filter((task) => !task.done).length} open</span>
+          </div>
+          <div class="daily-task-list">
+            ${
+              tasks.length
+                ? tasks
+                    .map(
+                      (task) => `
+                        <article class="daily-task-card ${task.done ? "done" : ""}">
+                          <div class="daily-task-top">
+                            <span class="daily-task-time">${escapeHtml(task.time)}</span>
+                            <span class="daily-task-priority ${escapeHtml(task.priority.toLowerCase())}">${escapeHtml(task.priority)}</span>
+                          </div>
+                          <h3 class="daily-task-title">${escapeHtml(task.title)}</h3>
+                          <p class="daily-task-detail">${escapeHtml(task.detail)}</p>
+                          <div class="approval-meta">
+                            <span class="daily-task-mode">${task.automated ? "ARIA assist" : "Manual focus"}</span>
+                            <span class="daily-task-mode">${task.approval ? "Approval-first" : "Routine"}</span>
+                          </div>
+                          <div class="daily-task-actions">
+                            <button class="btn btn-primary btn-sm" type="button" data-daily-toggle="${escapeHtml(task.id)}">
+                              ${task.done ? "Reopen" : "Done"}
+                            </button>
+                            <button class="btn btn-secondary btn-sm" type="button" data-daily-draft="${escapeHtml(task.id)}">
+                              Draft
+                            </button>
+                          </div>
+                        </article>
+                      `
+                    )
+                    .join("")
+                : '<div class="empty-state">No tasks in this routine block.</div>'
+            }
+          </div>
+        </section>
+      `;
+    })
+    .join("");
+
+  $all("[data-daily-toggle]").forEach((button) => {
+    button.addEventListener("click", () => toggleDailyTask(button.dataset.dailyToggle));
+  });
+
+  $all("[data-daily-draft]").forEach((button) => {
+    button.addEventListener("click", () => draftDailyTask(button.dataset.dailyDraft));
+  });
 }
 
 function renderModules() {
@@ -1007,7 +1349,11 @@ Workflow:
 2. Track birthdays, anniversaries, bills, renewals, medications, and appointments.
 3. Draft travel plans, shopping lists, and price tracking summaries.
 4. Build a personalized news digest from approved interests.
-5. Confirm purchases, bookings, cancellations, and deletions before taking action.`;
+5. Maintain the daily operating plan and keep unfinished tasks visible.
+6. Confirm purchases, bookings, cancellations, and deletions before taking action.
+
+Daily operating plan:
+${buildDailyPlanText()}`;
 
   const output = `## OUTPUT FORMAT
 For every action, return:
@@ -1078,7 +1424,11 @@ function bindEvents() {
   });
 
   $("#pauseAllBtn").addEventListener("click", togglePaused);
+  $("#runDailyPlanBtn").addEventListener("click", runDailyPlan);
   $("#briefingBtn").addEventListener("click", runBriefing);
+  $("#dailyRunBtn").addEventListener("click", runDailyPlan);
+  $("#dailyResetBtn").addEventListener("click", resetDailyTasks);
+  $("#dailyTaskForm").addEventListener("submit", addDailyTask);
   $("#cycleEventBtn").addEventListener("click", cycleActivity);
   $("#clearLogBtn").addEventListener("click", () => {
     state.activities = [];

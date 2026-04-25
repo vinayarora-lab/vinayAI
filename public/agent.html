@@ -22,21 +22,25 @@
             <span class="nav-icon">01</span>
             Command Center
           </button>
-          <button class="nav-item" data-view="approvals">
+          <button class="nav-item" data-view="daily">
             <span class="nav-icon">02</span>
+            Daily Tasks
+          </button>
+          <button class="nav-item" data-view="approvals">
+            <span class="nav-icon">03</span>
             Approval Queue
             <span class="nav-count" id="navApprovalCount">0</span>
           </button>
           <button class="nav-item" data-view="automations">
-            <span class="nav-icon">03</span>
+            <span class="nav-icon">04</span>
             Automations
           </button>
           <button class="nav-item" data-view="prompt">
-            <span class="nav-icon">04</span>
+            <span class="nav-icon">05</span>
             Prompt Lab
           </button>
           <button class="nav-item" data-view="settings">
-            <span class="nav-icon">05</span>
+            <span class="nav-icon">06</span>
             Settings
           </button>
         </nav>
@@ -59,6 +63,7 @@
           </div>
           <div class="topbar-actions">
             <button class="btn btn-secondary" id="pauseAllBtn" type="button">Pause All</button>
+            <button class="btn btn-secondary" id="runDailyPlanBtn" type="button">Run Day Plan</button>
             <button class="btn btn-primary" id="briefingBtn" type="button">Run Briefing</button>
           </div>
         </header>
@@ -84,6 +89,7 @@
                   <button type="button" class="quick-btn" data-command="Draft a LinkedIn post about focused execution">LinkedIn Draft</button>
                   <button type="button" class="quick-btn" data-command="Summarize today's Slack messages">Slack Summary</button>
                   <button type="button" class="quick-btn" data-command="Prepare my morning briefing">Morning Briefing</button>
+                  <button type="button" class="quick-btn" data-command="Plan and run my full daily task routine">Daily Routine</button>
                   <button type="submit" class="btn btn-primary">Run</button>
                 </div>
               </form>
@@ -162,6 +168,76 @@
           </div>
 
           <section class="module-grid" id="moduleGrid"></section>
+        </section>
+
+        <section class="view" id="view-daily">
+          <section class="panel daily-hero">
+            <div>
+              <div class="kicker">Today</div>
+              <h2>ARIA's daily operating plan</h2>
+              <p>
+                A practical daily task board for inbox triage, briefings, content drafts,
+                work blocks, reminders, payments, and end-of-day review.
+              </p>
+            </div>
+            <div class="daily-actions">
+              <button class="btn btn-primary" id="dailyRunBtn" type="button">Run Day Plan</button>
+              <button class="btn btn-secondary" id="dailyResetBtn" type="button">Reset Today</button>
+            </div>
+          </section>
+
+          <section class="daily-summary" id="dailySummary"></section>
+
+          <div class="daily-layout">
+            <section class="daily-board" id="dailyTaskBoard"></section>
+
+            <aside class="panel daily-side">
+              <div class="panel-heading compact">
+                <div>
+                  <div class="kicker">Add Task</div>
+                  <h2>Teach ARIA your routine</h2>
+                </div>
+              </div>
+              <form class="daily-task-form" id="dailyTaskForm">
+                <label>
+                  Task
+                  <input id="dailyTaskTitle" placeholder="e.g. Check WhatsApp leads" />
+                </label>
+                <div class="form-row">
+                  <label>
+                    Area
+                    <select id="dailyTaskArea">
+                      <option value="morning">Morning</option>
+                      <option value="work">Workday</option>
+                      <option value="personal">Personal</option>
+                      <option value="evening">Evening</option>
+                    </select>
+                  </label>
+                  <label>
+                    Time
+                    <input id="dailyTaskTime" placeholder="10:30" />
+                  </label>
+                </div>
+                <label>
+                  Priority
+                  <select id="dailyTaskPriority">
+                    <option>High</option>
+                    <option>Medium</option>
+                    <option>Low</option>
+                  </select>
+                </label>
+                <button class="btn btn-primary" type="submit">Add to Routine</button>
+              </form>
+
+              <div class="daily-note">
+                <strong>Real automation needs connectors.</strong>
+                <p>
+                  Connect Gmail, Calendar, Slack, LinkedIn, and payments before ARIA can act
+                  outside this local dashboard. Sensitive actions stay approval-first.
+                </p>
+              </div>
+            </aside>
+          </div>
         </section>
 
         <section class="view" id="view-approvals">

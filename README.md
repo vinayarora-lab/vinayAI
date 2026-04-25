@@ -7,6 +7,7 @@ ARIA is a local command center for the personal AI agent described in `codex_pro
 ## What is built
 
 - Command dashboard for email, social media, office work, and personal assistant modules.
+- Daily task operating board for morning, workday, personal, and evening routines.
 - Local command runner that turns requests into draft actions.
 - Approval queue with approve, edit, and reject flows.
 - Automation controls for scheduled runs and module pausing.

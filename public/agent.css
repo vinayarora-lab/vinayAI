@@ -318,6 +318,13 @@ h3 {
   gap: 16px;
 }
 
+.daily-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+  margin-top: 16px;
+}
+
 .wide-panel {
   grid-column: 1 / -1;
 }
@@ -514,6 +521,13 @@ select:focus {
   margin-top: 16px;
 }
 
+.daily-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
 .metric-card {
   min-height: 118px;
   display: grid;
@@ -541,6 +555,161 @@ select:focus {
 .metric-note {
   color: var(--muted);
   font-size: 0.82rem;
+}
+
+.daily-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.daily-hero p {
+  max-width: 72ch;
+  margin: 8px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.daily-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.daily-board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.daily-column {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  padding: 14px;
+}
+
+.daily-column-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.daily-column-title {
+  font-weight: 850;
+}
+
+.daily-column-count {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.daily-task-list,
+.daily-task-form {
+  display: grid;
+  gap: 10px;
+}
+
+.daily-task-card {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fffefa;
+  padding: 12px;
+}
+
+.daily-task-card.done {
+  background: var(--green-soft);
+  border-color: #c7dfd3;
+}
+
+.daily-task-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.daily-task-time,
+.daily-task-priority,
+.daily-task-mode {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0 8px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 850;
+}
+
+.daily-task-priority.high {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.daily-task-priority.medium {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.daily-task-title {
+  margin: 0;
+  font-size: 0.96rem;
+}
+
+.daily-task-detail,
+.daily-note p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.45;
+  font-size: 0.9rem;
+}
+
+.daily-task-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.daily-side {
+  align-self: start;
+}
+
+.daily-task-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 120px;
+  gap: 10px;
+}
+
+.daily-note {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.daily-note strong {
+  display: block;
+  margin-bottom: 6px;
 }
 
 .activity-feed,
@@ -816,13 +985,16 @@ select:focus {
   .dashboard-grid,
   .split-grid,
   .prompt-layout,
-  .settings-grid {
+  .settings-grid,
+  .daily-layout {
     grid-template-columns: 1fr;
   }
 
   .module-grid,
   .metric-grid,
-  .audit-summary {
+  .audit-summary,
+  .daily-summary,
+  .daily-board {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -856,7 +1028,9 @@ select:focus {
 
   .metric-grid,
   .module-grid,
-  .audit-summary {
+  .audit-summary,
+  .daily-summary,
+  .daily-board {
     grid-template-columns: 1fr;
   }
 
@@ -882,7 +1056,9 @@ select:focus {
 
   .quick-actions,
   .topbar-actions,
-  .approval-actions {
+  .approval-actions,
+  .daily-actions,
+  .daily-task-actions {
     align-items: stretch;
     flex-direction: column;
   }
@@ -890,5 +1066,14 @@ select:focus {
   .btn,
   .quick-btn {
     width: 100%;
+  }
+
+  .daily-hero {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
   }
 }
